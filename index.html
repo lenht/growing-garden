@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Growing Garden · Investment Calculator</title>
+<style>
+  /* Autumn Cottagecore palette */
+  :root {
+    --rose:   #C99A97;  /* Dusty Rose */
+    --sage:   #A3AE9A;  /* Sage Green */
+    --terra:  #C57A5A;  /* Warm Terracotta */
+    --ivory:  #F3EDE3;  /* Creamy Ivory */
+    --gold:   #D4AF72;  /* Muted Gold */
+    --taupe:  #B8AEA2;  /* Soft Taupe */
+    /* deeper shades of the palette, for readable text */
+    --ink:    #4A3F38;
+    --ink-soft: #6F6259;
+    --terra-deep: #9A583C;
+    --sage-deep: #5F6B57;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background:
+      radial-gradient(circle at 15% 10%, rgba(201,154,151,.28), transparent 45%),
+      radial-gradient(circle at 90% 85%, rgba(163,174,154,.35), transparent 45%),
+      var(--ivory);
+    color: var(--ink);
+    font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+    line-height: 1.5;
+    padding: 2rem 1rem 3rem;
+  }
+
+  main { max-width: 860px; margin: 0 auto; }
+
+  header { text-align: center; margin-bottom: 1.75rem; }
+  h1 { font-weight: 400; font-size: clamp(1.8rem, 5vw, 2.6rem); margin: 0 0 .25rem; letter-spacing: .02em; }
+  .sprig { color: var(--terra); font-size: 1.1rem; letter-spacing: .5em; }
+  header p { margin: .25rem 0 0; color: var(--ink-soft); font-style: italic; }
+
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+  @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
+
+  .card {
+    background: rgba(255,255,255,.45);
+    border: 1.5px solid var(--taupe);
+    border-radius: 18px;
+    padding: 1.5rem;
+    box-shadow: 0 6px 18px rgba(74,63,56,.08);
+  }
+  .card h2 { font-weight: 400; font-size: 1.15rem; margin: 0 0 1rem; color: var(--terra-deep); }
+
+  label { display: block; font-size: .95rem; margin-bottom: .3rem; }
+  .field { margin-bottom: 1.1rem; }
+  .input-wrap { position: relative; }
+  .input-wrap span {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    color: var(--ink-soft); pointer-events: none;
+  }
+  .row { display: flex; gap: .6rem; }
+  .row .input-wrap { flex: 1; min-width: 0; }
+  select {
+    font: inherit; color: var(--ink);
+    background: var(--ivory);
+    border: 1.5px solid var(--taupe);
+    border-radius: 10px;
+    padding: .65rem .6rem;
+    cursor: pointer;
+  }
+  select:focus { outline: 3px solid var(--gold); outline-offset: 1px; border-color: var(--terra); }
+  .input-wrap .pre { left: .85rem; }
+  .input-wrap .suf { right: .85rem; }
+  input[type=number] {
+    width: 100%;
+    font: inherit; color: var(--ink);
+    background: var(--ivory);
+    border: 1.5px solid var(--taupe);
+    border-radius: 10px;
+    padding: .65rem .85rem;
+  }
+  .input-wrap.has-pre input { padding-left: 1.9rem; }
+  .input-wrap.has-suf input { padding-right: 3.6rem; }
+  input[type=number]:focus { outline: 3px solid var(--gold); outline-offset: 1px; border-color: var(--terra); }
+
+  .result {
+    background: var(--sage);
+    border-color: var(--sage-deep);
+    text-align: center;
+  }
+  .result h2 { color: var(--ink); }
+  .final { font-size: clamp(2rem, 7vw, 3rem); margin: .25rem 0 .1rem; color: var(--ink); }
+  .final-note { margin: 0 0 1.25rem; color: var(--ink); opacity: .85; font-style: italic; }
+
+  .bar { display: flex; height: 18px; border-radius: 999px; overflow: hidden; background: var(--ivory); border: 1.5px solid var(--sage-deep); }
+  .bar div { height: 100%; transition: width .3s ease; }
+  .seg-start { background: var(--taupe); }
+  .seg-contrib { background: var(--gold); }
+  .seg-growth { background: var(--terra); }
+
+  .legend { list-style: none; padding: 0; margin: 1rem 0 0; text-align: left; }
+  .legend li { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .3rem 0; border-bottom: 1px dashed rgba(74,63,56,.3); }
+  .legend li:last-child { border-bottom: 0; }
+  .dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: .5rem; vertical-align: middle; }
+
+  .chart-card { margin-top: 1.25rem; }
+  svg { width: 100%; height: auto; display: block; }
+  .axis text, .axis-label { fill: var(--ink-soft); font-size: 12px; font-family: inherit; }
+  .axis-label { font-style: italic; }
+  @media (max-width: 720px) { .axis text, .axis-label { font-size: 20px; } }
+
+  details { margin-top: 1.25rem; }
+  summary { cursor: pointer; color: var(--terra-deep); }
+  table { width: 100%; border-collapse: collapse; margin-top: .75rem; font-size: .92rem; }
+  th, td { text-align: right; padding: .4rem .5rem; border-bottom: 1px solid rgba(184,174,162,.7); }
+  th:first-child, td:first-child { text-align: left; }
+  th { font-weight: 400; color: var(--ink-soft); }
+
+  .error { color: #8a3b2a; min-height: 1.2em; font-size: .9rem; margin: 0; }
+  footer { text-align: center; margin-top: 2rem; color: var(--ink-soft); font-size: .85rem; font-style: italic; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="sprig" aria-hidden="true">❦ ❦ ❦</div>
+    <h1>Growing Garden</h1>
+    <p>See how your savings might blossom over time</p>
+  </header>
+
+  <div class="grid">
+    <section class="card" aria-labelledby="inputs-h">
+      <h2 id="inputs-h">Plant your seeds</h2>
+
+      <div class="field">
+        <label for="initial">Initial investment</label>
+        <div class="input-wrap has-pre"><span class="pre">$</span>
+          <input id="initial" type="number" min="0" step="any" value="5000" inputmode="decimal">
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="rate">Annual growth rate</label>
+        <div class="input-wrap has-suf"><span class="suf">% / yr</span>
+          <input id="rate" type="number" min="-100" step="any" value="7" inputmode="decimal">
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="contrib">Contribution</label>
+        <div class="row">
+          <div class="input-wrap has-pre"><span class="pre">$</span>
+            <input id="contrib" type="number" min="0" step="any" value="250" inputmode="decimal">
+          </div>
+          <select id="freq" aria-label="Contribution frequency">
+            <option value="monthly" selected>per month</option>
+            <option value="yearly">per year</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="years">Time</label>
+        <div class="input-wrap has-suf"><span class="suf">years</span>
+          <input id="years" type="number" min="0" max="100" step="any" value="20" inputmode="decimal">
+        </div>
+      </div>
+
+      <p class="error" id="error" role="alert"></p>
+    </section>
+
+    <section class="card result" aria-labelledby="result-h" aria-live="polite">
+      <h2 id="result-h">Your harvest</h2>
+      <div class="final" id="final">$0</div>
+      <p class="final-note" id="final-note"></p>
+
+      <div class="bar" role="img" aria-label="Breakdown of final amount">
+        <div class="seg-start" id="bar-start"></div>
+        <div class="seg-contrib" id="bar-contrib"></div>
+        <div class="seg-growth" id="bar-growth"></div>
+      </div>
+      <ul class="legend">
+        <li><span><i class="dot" style="background:var(--taupe)"></i>Initial investment</span><strong id="out-start"></strong></li>
+        <li><span><i class="dot" style="background:var(--gold)"></i>Contributions</span><strong id="out-contrib"></strong></li>
+        <li><span><i class="dot" style="background:var(--terra)"></i>Growth earned</span><strong id="out-growth"></strong></li>
+      </ul>
+    </section>
+  </div>
+
+  <section class="card chart-card" aria-labelledby="chart-h">
+    <h2 id="chart-h">Year by year</h2>
+    <svg id="chart" viewBox="0 0 700 310" role="img" aria-label="Chart of balance over time"></svg>
+    <details>
+      <summary>Show the yearly table</summary>
+      <table>
+        <thead><tr><th>Year</th><th>Contributed</th><th>Growth</th><th>Balance</th></tr></thead>
+        <tbody id="table-body"></tbody>
+      </table>
+    </details>
+  </section>
+
+  <footer>
+    Assumes growth compounds monthly and contributions are added at the end of each month (or each year, if you choose yearly). An estimate, not financial advice.
+  </footer>
+</main>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const money = n => n.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+
+  // Month-by-month projection. Returns balance and contributions at the end of each year,
+  // with a final (possibly partial) point at the exact end if years isn't a whole number.
+  function project(initial, annualRatePct, contribution, freq, years) {
+    const r = annualRatePct / 100 / 12;
+    const totalMonths = Math.round(years * 12);
+    let balance = initial, contributed = initial;
+    const points = [{ month: 0, balance, contributed }];
+    for (let m = 1; m <= totalMonths; m++) {
+      balance = balance * (1 + r);
+      // monthly: added every month; yearly: added at the end of each full year
+      if (freq === "monthly" || m % 12 === 0) {
+        balance += contribution;
+        contributed += contribution;
+      }
+      if (m % 12 === 0 || m === totalMonths) points.push({ month: m, balance, contributed });
+    }
+    return { points, balance, contributed };
+  }
+
+  function readInputs() {
+    const v = id => parseFloat($(id).value);
+    return { initial: v("initial"), rate: v("rate"), contrib: v("contrib"), freq: $("freq").value, years: v("years") };
+  }
+
+  function validate({ initial, rate, contrib, years }) {
+    if ([initial, rate, contrib, years].some(Number.isNaN)) return "Please fill in every field.";
+    if (initial < 0 || contrib < 0) return "Amounts can't be negative.";
+    if (rate <= -100) return "Growth rate must be above -100%.";
+    if (years < 0 || years > 100) return "Choose a time between 0 and 100 years.";
+    return "";
+  }
+
+  function drawChart(points) {
+    const W = 700, H = 310, L = 62, R = 16, T = 34, B = 50;
+    const maxMonth = Math.max(points[points.length - 1].month, 1);
+    // round the top of the axis up to a tidy number so tick labels are clean
+    const rawMax = Math.max(...points.map(p => p.balance), 1);
+    const mag = Math.pow(10, Math.floor(Math.log10(rawMax / 4)));
+    const tick = [1, 2, 2.5, 5, 10].map(f => f * mag).find(t => t * 4 >= rawMax);
+    const maxY = tick * 4;
+    const x = m => L + (m / maxMonth) * (W - L - R);
+    const y = v => H - B - (v / maxY) * (H - T - B);
+    const line = key => points.map((p, i) => `${i ? "L" : "M"}${x(p.month).toFixed(1)},${y(p[key]).toFixed(1)}`).join(" ");
+    const area = key => `${line(key)} L${x(maxMonth)},${y(0)} L${x(0)},${y(0)} Z`;
+
+    let grid = "";
+    for (let i = 0; i <= 4; i++) {
+      const v = (maxY / 4) * i, yy = y(v);
+      grid += `<line x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}" stroke="#B8AEA2" stroke-opacity=".55" stroke-dasharray="3 4"/>
+               <text x="${L - 8}" y="${yy + 4}" text-anchor="end">${compact(v)}</text>`;
+    }
+    const totalYears = maxMonth / 12;
+    const step = [1, 2, 5, 10, 20, 25].find(s => totalYears / s <= 8) || 50;
+    let xt = "";
+    for (let yr = 0; yr <= totalYears + 1e-9; yr += step) {
+      xt += `<text x="${x(yr * 12)}" y="${H - 26}" text-anchor="${yr === 0 ? "start" : "middle"}">${yr}</text>`;
+    }
+    $("chart").innerHTML = `
+      <g class="axis">${grid}${xt}</g>
+      <path d="${area("balance")}" fill="#C57A5A" fill-opacity=".45"/>
+      <path d="${area("contributed")}" fill="#D4AF72" fill-opacity=".75"/>
+      <path d="${line("balance")}" fill="none" stroke="#9A583C" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="${line("contributed")}" fill="none" stroke="#8a6a2e" stroke-width="2" stroke-linejoin="round"/>
+      <text x="${(L + W - R) / 2}" y="${H - 4}" text-anchor="middle" class="axis-label">years</text>
+      <g transform="translate(${L},14)" class="axis">
+        <rect width="12" height="12" y="-10" fill="#C57A5A" fill-opacity=".6"/><text x="18">Balance</text>
+        <rect x="100" width="12" height="12" y="-10" fill="#D4AF72"/><text x="118">What you put in</text>
+      </g>`;
+  }
+
+  function compact(n) {
+    if (n >= 1e6) return "$" + (n / 1e6).toFixed(1).replace(/\.0$/, "") + "M";
+    if (n >= 1e3) return "$" + Math.round(n / 1e3) + "k";
+    return "$" + Math.round(n);
+  }
+
+  function update() {
+    const inp = readInputs();
+    const err = validate(inp);
+    $("error").textContent = err;
+    if (err) return;
+
+    const { points, balance, contributed } = project(inp.initial, inp.rate, inp.contrib, inp.freq, inp.years);
+    const growth = balance - contributed;
+    const contribTotal = contributed - inp.initial;
+
+    $("final").textContent = money(balance);
+    $("final-note").textContent = `after ${inp.years} year${inp.years === 1 ? "" : "s"} at ${inp.rate}% growth`;
+    $("out-start").textContent = money(inp.initial);
+    $("out-contrib").textContent = money(contribTotal);
+    $("out-growth").textContent = money(growth);
+
+    // Bar segments (growth can be negative; clamp for display)
+    const total = Math.max(inp.initial + contribTotal + Math.max(growth, 0), 1);
+    $("bar-start").style.width = (inp.initial / total * 100) + "%";
+    $("bar-contrib").style.width = (contribTotal / total * 100) + "%";
+    $("bar-growth").style.width = (Math.max(growth, 0) / total * 100) + "%";
+
+    drawChart(points);
+
+    $("table-body").innerHTML = points.slice(1).map(p => {
+      const yr = p.month / 12;
+      return `<tr><td>${Number.isInteger(yr) ? yr : yr.toFixed(2)}</td><td>${money(p.contributed)}</td><td>${money(p.balance - p.contributed)}</td><td>${money(p.balance)}</td></tr>`;
+    }).join("");
+  }
+
+  ["initial", "rate", "contrib", "freq", "years"].forEach(id => $(id).addEventListener("input", update));
+  update();
+</script>
+</body>
+</html>
