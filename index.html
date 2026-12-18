@@ -30,16 +30,28 @@
       radial-gradient(circle at 90% 85%, rgba(163,174,154,.35), transparent 45%),
       var(--ivory);
     color: var(--ink);
-    font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
-    line-height: 1.5;
+    font-family: Georgia, "Iowan Old Style", "Palatino Linotype", "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", serif;
+    line-height: 1.55;
     padding: 2rem 1rem 3rem;
   }
 
   main { max-width: 860px; margin: 0 auto; }
 
-  header { text-align: center; margin-bottom: 1.75rem; }
+  /* ---------- header + language toggle ---------- */
+  header { text-align: center; margin-bottom: 1.75rem; position: relative; }
+  .lang {
+    position: absolute; top: 0; right: 0;
+    display: inline-flex; border: 1.5px solid var(--taupe); border-radius: 999px; overflow: hidden;
+    background: rgba(255,255,255,.45);
+  }
+  .lang button {
+    font: inherit; font-size: .85rem; color: var(--ink-soft);
+    background: transparent; border: 0; padding: .35rem .8rem; cursor: pointer;
+  }
+  .lang button[aria-pressed="true"] { background: var(--terra-deep); color: var(--ivory); }
+  .lang button:focus-visible { outline: 3px solid var(--gold); outline-offset: -3px; }
+  .sprig { color: var(--terra); font-size: 1.1rem; letter-spacing: .5em; padding-top: 2rem; }
   h1 { font-weight: 400; font-size: clamp(1.8rem, 5vw, 2.6rem); margin: 0 0 .25rem; letter-spacing: .02em; }
-  .sprig { color: var(--terra); font-size: 1.1rem; letter-spacing: .5em; }
   header p { margin: .25rem 0 0; color: var(--ink-soft); font-style: italic; }
 
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
@@ -52,15 +64,38 @@
     padding: 1.5rem;
     box-shadow: 0 6px 18px rgba(74,63,56,.08);
   }
-  .card h2 { font-weight: 400; font-size: 1.15rem; margin: 0 0 1rem; color: var(--terra-deep); }
+  .card + .card, .grid + .card { margin-top: 1.25rem; }
+  .grid > .card { margin-top: 0; }
+  /* Chinese has no italic: avoid synthesized slanting */
+  html[lang="zh-CN"] * { font-style: normal; }
+  html[lang="zh-CN"] .info { font-style: italic; }
+  .card h2 { font-weight: 400; font-size: 1.15rem; margin: 0; color: var(--terra-deep); }
+  .head { display: flex; align-items: center; gap: .5rem; margin-bottom: 1rem; }
 
-  label { display: block; font-size: .95rem; margin-bottom: .3rem; }
+  /* ---------- info icon + popover ---------- */
+  .info {
+    flex: none;
+    width: 1.35rem; height: 1.35rem; border-radius: 50%;
+    border: 1.5px solid var(--terra-deep); background: transparent; color: var(--terra-deep);
+    font: italic 700 .8rem/1 Georgia, serif; padding: 0; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .info:hover, .info[aria-expanded="true"] { background: var(--terra-deep); color: var(--ivory); }
+  .info:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  #popover {
+    position: absolute; z-index: 20; width: max-content; max-width: min(300px, calc(100vw - 16px));
+    background: var(--ivory); color: var(--ink);
+    border: 1.5px solid var(--terra-deep); border-radius: 12px;
+    padding: .7rem .9rem; font-size: .9rem; line-height: 1.5;
+    box-shadow: 0 8px 22px rgba(74,63,56,.25);
+  }
+  #popover[hidden] { display: none; }
+
+  /* ---------- form ---------- */
+  .label-row { display: flex; align-items: center; gap: .45rem; margin-bottom: .3rem; }
+  label { font-size: .95rem; }
   .field { margin-bottom: 1.1rem; }
   .input-wrap { position: relative; }
-  .input-wrap span {
-    position: absolute; top: 50%; transform: translateY(-50%);
-    color: var(--ink-soft); pointer-events: none;
-  }
   .row { display: flex; gap: .6rem; }
   .row .input-wrap { flex: 1; min-width: 0; }
   select {
@@ -72,6 +107,10 @@
     cursor: pointer;
   }
   select:focus { outline: 3px solid var(--gold); outline-offset: 1px; border-color: var(--terra); }
+  .input-wrap span {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    color: var(--ink-soft); pointer-events: none;
+  }
   .input-wrap .pre { left: .85rem; }
   .input-wrap .suf { right: .85rem; }
   input[type=number] {
@@ -83,18 +122,19 @@
     padding: .65rem .85rem;
   }
   .input-wrap.has-pre input { padding-left: 1.9rem; }
-  .input-wrap.has-suf input { padding-right: 3.6rem; }
+  .input-wrap.has-suf input { padding-right: 4.2rem; }
   input[type=number]:focus { outline: 3px solid var(--gold); outline-offset: 1px; border-color: var(--terra); }
 
-  .result {
-    background: var(--sage);
-    border-color: var(--sage-deep);
-    text-align: center;
-  }
+  /* ---------- result ---------- */
+  .result { background: var(--sage); border-color: var(--sage-deep); text-align: center; }
+  .result .head { justify-content: center; }
   .result h2 { color: var(--ink); }
+  .result .info { border-color: var(--ink); color: var(--ink); }
+  .result .info:hover, .result .info[aria-expanded="true"] { background: var(--ink); color: var(--sage); }
   .final { font-size: clamp(2rem, 7vw, 3rem); margin: .25rem 0 .1rem; color: var(--ink); }
   .final-note { margin: 0 0 1.25rem; color: var(--ink); opacity: .85; font-style: italic; }
 
+  .bar-head { display: flex; align-items: center; justify-content: center; gap: .45rem; margin: 0 0 .5rem; font-size: .9rem; }
   .bar { display: flex; height: 18px; border-radius: 999px; overflow: hidden; background: var(--ivory); border: 1.5px solid var(--sage-deep); }
   .bar div { height: 100%; transition: width .3s ease; }
   .seg-start { background: var(--taupe); }
@@ -106,18 +146,43 @@
   .legend li:last-child { border-bottom: 0; }
   .dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: .5rem; vertical-align: middle; }
 
-  .chart-card { margin-top: 1.25rem; }
+  /* ---------- chart ---------- */
+  .chart-legend { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; font-size: .88rem; color: var(--ink-soft); margin: 0 0 .5rem; }
+  .chart-legend span { display: inline-flex; align-items: center; gap: .4rem; }
+  .sw { width: 14px; height: 14px; border-radius: 3px; display: inline-block; }
+  .sw.dash { height: 0; border-top: 2.5px dashed var(--ink); border-radius: 0; width: 20px; }
   svg { width: 100%; height: auto; display: block; }
   .axis text, .axis-label { fill: var(--ink-soft); font-size: 12px; font-family: inherit; }
   .axis-label { font-style: italic; }
   @media (max-width: 720px) { .axis text, .axis-label { font-size: 20px; } }
 
-  details { margin-top: 1.25rem; }
+  details { margin-top: 1rem; }
   summary { cursor: pointer; color: var(--terra-deep); }
   table { width: 100%; border-collapse: collapse; margin-top: .75rem; font-size: .92rem; }
   th, td { text-align: right; padding: .4rem .5rem; border-bottom: 1px solid rgba(184,174,162,.7); }
   th:first-child, td:first-child { text-align: left; }
   th { font-weight: 400; color: var(--ink-soft); }
+
+  /* ---------- snowball tiles ---------- */
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: .9rem; }
+  @media (max-width: 720px) { .tiles { grid-template-columns: 1fr 1fr; } }
+  .tile { background: var(--ivory); border: 1.5px solid var(--taupe); border-radius: 14px; padding: .9rem .9rem 1rem; }
+  .tile-label { display: flex; align-items: flex-start; justify-content: space-between; gap: .4rem; font-size: .85rem; color: var(--ink-soft); min-height: 2.6em; line-height: 1.3; }
+  .tile-value { font-size: 1.45rem; margin: .35rem 0 .1rem; color: var(--terra-deep); }
+  .tile-sub { font-size: .8rem; font-style: italic; color: var(--ink-soft); line-height: 1.35; }
+  .intro { margin: 0 0 1rem; color: var(--ink-soft); }
+
+  /* ---------- learn section ---------- */
+  .learn { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+  @media (max-width: 720px) { .learn { grid-template-columns: 1fr; } }
+  .learn-card { background: rgba(255,255,255,.5); border: 1.5px solid var(--taupe); border-radius: 14px; padding: 1rem; }
+  .learn-card h3 { margin: .4rem 0 .35rem; font-weight: 400; font-size: 1.05rem; }
+  .learn-card p { margin: 0; font-size: .93rem; color: var(--ink-soft); }
+  .num { display: inline-flex; width: 1.7rem; height: 1.7rem; border-radius: 50%; align-items: center; justify-content: center; background: var(--terra); color: var(--ivory); font-size: .9rem; }
+  .try { margin-top: 1.25rem; background: var(--sage); border: 1.5px solid var(--sage-deep); border-radius: 14px; padding: 1rem 1.25rem; }
+  .try h3 { margin: 0 0 .4rem; font-weight: 400; font-size: 1.05rem; }
+  .try ol { margin: 0; padding-left: 1.2rem; }
+  .try li { margin: .35rem 0; }
 
   .error { color: #8a3b2a; min-height: 1.2em; font-size: .9rem; margin: 0; }
   footer { text-align: center; margin-top: 2rem; color: var(--ink-soft); font-size: .85rem; font-style: italic; }
@@ -126,45 +191,61 @@
 <body>
 <main>
   <header>
+    <div class="lang" role="group" data-i18n-aria="langAria">
+      <button type="button" data-lang="en" aria-pressed="true">EN</button>
+      <button type="button" data-lang="zh" aria-pressed="false" lang="zh-CN">中文</button>
+    </div>
     <div class="sprig" aria-hidden="true">❦ ❦ ❦</div>
-    <h1>Growing Garden</h1>
-    <p>See how your savings might blossom over time</p>
+    <h1 data-i18n="title">Growing Garden</h1>
+    <p data-i18n="subtitle">See how your savings might blossom over time</p>
   </header>
 
   <div class="grid">
     <section class="card" aria-labelledby="inputs-h">
-      <h2 id="inputs-h">Plant your seeds</h2>
+      <div class="head"><h2 id="inputs-h" data-i18n="inputsH">Plant your seeds</h2></div>
 
       <div class="field">
-        <label for="initial">Initial investment</label>
+        <div class="label-row">
+          <label for="initial" data-i18n="initial">Initial investment</label>
+          <button type="button" class="info" data-tip="tipInitial" data-i18n-aria="infoAria">i</button>
+        </div>
         <div class="input-wrap has-pre"><span class="pre">$</span>
           <input id="initial" type="number" min="0" step="any" value="5000" inputmode="decimal">
         </div>
       </div>
 
       <div class="field">
-        <label for="rate">Annual growth rate</label>
-        <div class="input-wrap has-suf"><span class="suf">% / yr</span>
+        <div class="label-row">
+          <label for="rate" data-i18n="rate">Annual growth rate</label>
+          <button type="button" class="info" data-tip="tipRate" data-i18n-aria="infoAria">i</button>
+        </div>
+        <div class="input-wrap has-suf"><span class="suf" data-i18n="rateSuf">% / yr</span>
           <input id="rate" type="number" min="-100" step="any" value="7" inputmode="decimal">
         </div>
       </div>
 
       <div class="field">
-        <label for="contrib">Contribution</label>
+        <div class="label-row">
+          <label for="contrib" data-i18n="contrib">Contribution</label>
+          <button type="button" class="info" data-tip="tipContrib" data-i18n-aria="infoAria">i</button>
+        </div>
         <div class="row">
           <div class="input-wrap has-pre"><span class="pre">$</span>
             <input id="contrib" type="number" min="0" step="any" value="250" inputmode="decimal">
           </div>
-          <select id="freq" aria-label="Contribution frequency">
-            <option value="monthly" selected>per month</option>
-            <option value="yearly">per year</option>
+          <select id="freq" data-i18n-aria="freqAria">
+            <option value="monthly" selected data-i18n="perMonth">per month</option>
+            <option value="yearly" data-i18n="perYear">per year</option>
           </select>
         </div>
       </div>
 
       <div class="field">
-        <label for="years">Time</label>
-        <div class="input-wrap has-suf"><span class="suf">years</span>
+        <div class="label-row">
+          <label for="years" data-i18n="time">Time</label>
+          <button type="button" class="info" data-tip="tipYears" data-i18n-aria="infoAria">i</button>
+        </div>
+        <div class="input-wrap has-suf"><span class="suf" data-i18n="yearsSuf">years</span>
           <input id="years" type="number" min="0" max="100" step="any" value="20" inputmode="decimal">
         </div>
       </div>
@@ -173,86 +254,288 @@
     </section>
 
     <section class="card result" aria-labelledby="result-h" aria-live="polite">
-      <h2 id="result-h">Your harvest</h2>
+      <div class="head"><h2 id="result-h" data-i18n="resultH">Your harvest</h2>
+        <button type="button" class="info" data-tip="tipFinal" data-i18n-aria="infoAria">i</button></div>
       <div class="final" id="final">$0</div>
       <p class="final-note" id="final-note"></p>
 
-      <div class="bar" role="img" aria-label="Breakdown of final amount">
+      <div class="bar-head"><span data-i18n="barH">Where it came from</span>
+        <button type="button" class="info" data-tip="tipBreakdown" data-i18n-aria="infoAria">i</button></div>
+      <div class="bar" role="img" data-i18n-aria="barAria">
         <div class="seg-start" id="bar-start"></div>
         <div class="seg-contrib" id="bar-contrib"></div>
         <div class="seg-growth" id="bar-growth"></div>
       </div>
       <ul class="legend">
-        <li><span><i class="dot" style="background:var(--taupe)"></i>Initial investment</span><strong id="out-start"></strong></li>
-        <li><span><i class="dot" style="background:var(--gold)"></i>Contributions</span><strong id="out-contrib"></strong></li>
-        <li><span><i class="dot" style="background:var(--terra)"></i>Growth earned</span><strong id="out-growth"></strong></li>
+        <li><span><i class="dot" style="background:var(--taupe)"></i><span data-i18n="legStart">Initial investment</span></span><strong id="out-start"></strong></li>
+        <li><span><i class="dot" style="background:var(--gold)"></i><span data-i18n="legContrib">Contributions</span></span><strong id="out-contrib"></strong></li>
+        <li><span><i class="dot" style="background:var(--terra)"></i><span data-i18n="legGrowth">Growth earned</span></span><strong id="out-growth"></strong></li>
       </ul>
     </section>
   </div>
 
-  <section class="card chart-card" aria-labelledby="chart-h">
-    <h2 id="chart-h">Year by year</h2>
-    <svg id="chart" viewBox="0 0 700 310" role="img" aria-label="Chart of balance over time"></svg>
+  <section class="card" aria-labelledby="chart-h">
+    <div class="head"><h2 id="chart-h" data-i18n="chartH">Year by year</h2>
+      <button type="button" class="info" data-tip="tipChart" data-i18n-aria="infoAria">i</button></div>
+    <div class="chart-legend">
+      <span><i class="sw" style="background:#C57A5A;opacity:.6"></i><b data-i18n="chLegBal" style="font-weight:400">Balance</b></span>
+      <span><i class="sw" style="background:#D4AF72"></i><b data-i18n="chLegIn" style="font-weight:400">What you put in</b></span>
+      <span><i class="sw dash"></i><b data-i18n="chLegSimple" style="font-weight:400">Without compounding</b></span>
+    </div>
+    <svg id="chart" viewBox="0 0 700 310" role="img" data-i18n-aria="chartAria"></svg>
     <details>
-      <summary>Show the yearly table</summary>
+      <summary data-i18n="tableSummary">Show the yearly table</summary>
       <table>
-        <thead><tr><th>Year</th><th>Contributed</th><th>Growth</th><th>Balance</th></tr></thead>
+        <thead><tr><th data-i18n="thYear">Year</th><th data-i18n="thContributed">Contributed</th><th data-i18n="thGrowth">Growth</th><th data-i18n="thBalance">Balance</th></tr></thead>
         <tbody id="table-body"></tbody>
       </table>
     </details>
   </section>
 
-  <footer>
-    Assumes growth compounds monthly and contributions are added at the end of each month (or each year, if you choose yearly). An estimate, not financial advice.
-  </footer>
+  <section class="card" aria-labelledby="snow-h">
+    <div class="head"><h2 id="snow-h" data-i18n="snowH">The snowball effect</h2></div>
+    <p class="intro" data-i18n="snowIntro">The same growth rate, but a bigger pile each year. These numbers update with your inputs.</p>
+    <div class="tiles">
+      <div class="tile">
+        <div class="tile-label"><span data-i18n="tileFirst">Earned in year 1</span>
+          <button type="button" class="info" data-tip="tipFirst" data-i18n-aria="infoAria">i</button></div>
+        <div class="tile-value" id="t-first">–</div>
+        <div class="tile-sub" data-i18n="tileFirstSub">on a small starting pile</div>
+      </div>
+      <div class="tile">
+        <div class="tile-label"><span data-i18n="tileLast">Earned in your final year</span>
+          <button type="button" class="info" data-tip="tipLast" data-i18n-aria="infoAria">i</button></div>
+        <div class="tile-value" id="t-last">–</div>
+        <div class="tile-sub" id="t-last-sub"></div>
+      </div>
+      <div class="tile">
+        <div class="tile-label"><span data-i18n="tileBonus">Compounding bonus</span>
+          <button type="button" class="info" data-tip="tipBonus" data-i18n-aria="infoAria">i</button></div>
+        <div class="tile-value" id="t-bonus">–</div>
+        <div class="tile-sub" id="t-bonus-sub"></div>
+      </div>
+      <div class="tile">
+        <div class="tile-label"><span data-i18n="tileDouble">Time to double</span>
+          <button type="button" class="info" data-tip="tipDouble" data-i18n-aria="infoAria">i</button></div>
+        <div class="tile-value" id="t-double">–</div>
+        <div class="tile-sub" id="t-double-sub"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="learn-h">
+    <div class="head"><h2 id="learn-h" data-i18n="learnH">How compound interest works</h2></div>
+    <div class="learn">
+      <div class="learn-card"><span class="num">1</span><h3 data-i18n="learn1T">Interest earns interest</h3><p data-i18n="learn1B"></p></div>
+      <div class="learn-card"><span class="num">2</span><h3 data-i18n="learn2T">Time is the secret ingredient</h3><p data-i18n="learn2B"></p></div>
+      <div class="learn-card"><span class="num">3</span><h3 data-i18n="learn3T">Start early, add steadily</h3><p data-i18n="learn3B"></p></div>
+    </div>
+    <div class="try">
+      <h3 data-i18n="tryH">Try it yourself</h3>
+      <ol>
+        <li data-i18n="try1"></li>
+        <li data-i18n="try2"></li>
+        <li data-i18n="try3"></li>
+      </ol>
+    </div>
+  </section>
+
+  <footer data-i18n="footer"></footer>
 </main>
+
+<div id="popover" role="tooltip" hidden></div>
 
 <script>
   const $ = id => document.getElementById(id);
-  const money = n => n.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
 
-  // Month-by-month projection. Returns balance and contributions at the end of each year,
-  // with a final (possibly partial) point at the exact end if years isn't a whole number.
+  /* ====================== translations ====================== */
+  const I18N = {
+    en: {
+      pageTitle: "Growing Garden · Investment Calculator",
+      title: "Growing Garden",
+      subtitle: "See how your savings might blossom over time",
+      langAria: "Language",
+      infoAria: "More info",
+      inputsH: "Plant your seeds",
+      initial: "Initial investment",
+      rate: "Annual growth rate", rateSuf: "% / yr",
+      contrib: "Contribution", perMonth: "per month", perYear: "per year", freqAria: "Contribution frequency",
+      time: "Time", yearsSuf: "years",
+      resultH: "Your harvest",
+      note: (y, r) => `after ${y} year${y === 1 ? "" : "s"} at ${r}% growth`,
+      barH: "Where it came from", barAria: "Breakdown of final amount",
+      legStart: "Initial investment", legContrib: "Contributions", legGrowth: "Growth earned",
+      chartH: "Year by year", chartAria: "Chart of balance over time",
+      chLegBal: "Balance", chLegIn: "What you put in", chLegSimple: "Without compounding",
+      axisYears: "years",
+      tableSummary: "Show the yearly table",
+      thYear: "Year", thContributed: "Contributed", thGrowth: "Growth", thBalance: "Balance",
+      snowH: "The snowball effect",
+      snowIntro: "The same growth rate, but a bigger pile each year. These numbers update with your inputs.",
+      tileFirst: "Earned in year 1", tileFirstSub: "on a small starting pile",
+      tileLast: "Earned in your final year", tileLastSub: x => `${x}× what you earned in year 1`, tileLastNA: "needs 2 or more years",
+      tileBonus: "Compounding bonus", tileBonusSub: s => `vs ${s} final amount with simple growth`,
+      tileDouble: "Time to double", tileDoubleVal: x => `≈ ${x} years`, tileDoubleSub: "the Rule of 72", tileDoubleNA: "needs positive growth",
+      learnH: "How compound interest works",
+      learn1T: "Interest earns interest",
+      learn1B: "Picture a snowball rolling downhill. Each year your gains join the pile, and next year's growth is calculated on the bigger pile. That's compounding.",
+      learn2T: "Time is the secret ingredient",
+      learn2B: "Leave the same money alone twice as long and the growth doesn't just double. It can be far more. Change the years above and watch the curve bend upward.",
+      learn3T: "Start early, add steadily",
+      learn3B: "Early deposits have the longest to grow, so they do the heaviest lifting. Every regular contribution joins the snowball, so small amounts add up.",
+      tryH: "Try it yourself",
+      try1: "Set the growth rate to 0%. The chart becomes a straight line because nothing is snowballing. Now set it back to 7% and watch the gap open up between the lines.",
+      try2: "Double the number of years and compare the final amounts. The curve bends upward, so extra time is worth more and more.",
+      try3: "Set the contribution to 0 and let the initial amount sit. Even one deposit keeps growing, because growth earns its own growth.",
+      footer: "Assumes growth compounds monthly and contributions are added at the end of each month (or each year, if you choose yearly). An estimate, not financial advice.",
+      errFill: "Please fill in every field.",
+      errNeg: "Amounts can't be negative.",
+      errRate: "Growth rate must be above -100%.",
+      errYears: "Choose a time between 0 and 100 years.",
+      tipInitial: "The lump sum you start with today. It begins growing right away, and it has the longest time to snowball.",
+      tipRate: "How much your money grows in a year, on average. Real returns bounce around and are never guaranteed. Long-run stock-market averages are often quoted at around 7% after inflation, as a rough guide.",
+      tipContrib: "Money you add regularly, either monthly or yearly. Each deposit starts growing from the moment it's added.",
+      tipYears: "How long you let the money grow. Time is the most powerful ingredient: the longer it stays, the more steeply the curve bends upward.",
+      tipFinal: "Your starting money, plus everything you added, plus all the growth, with the growth reinvested every month.",
+      tipBreakdown: "The colored bar shows where the final amount came from. The longer you invest, the bigger the terracotta (growth) slice gets. That's compounding at work.",
+      tipChart: "The terracotta area is growth. Notice the curve starts gentle, then bends upward as interest begins earning its own interest. The dashed line shows what you'd have if growth were never reinvested.",
+      tipFirst: "At the start the pile is small, so the same growth rate earns only a little.",
+      tipLast: "The same rate now works on a much bigger pile, so it earns far more each year. That's the snowball getting bigger as it rolls.",
+      tipBonus: "Simple growth pays interest only on the money you put in. Compound growth also pays interest on past interest. The gap between them is the bonus of compounding.",
+      tipDouble: "A handy shortcut: divide 72 by the annual growth rate to estimate how many years it takes for money to double. At 8%, that's about 9 years."
+    },
+    zh: {
+      pageTitle: "复利花园 · 投资计算器",
+      title: "复利花园",
+      subtitle: "看看你的积蓄如何随时间慢慢开花",
+      langAria: "语言",
+      infoAria: "更多说明",
+      inputsH: "播下种子",
+      initial: "初始投资",
+      rate: "年增长率", rateSuf: "% / 年",
+      contrib: "定期投入", perMonth: "每月", perYear: "每年", freqAria: "投入频率",
+      time: "投资时长", yearsSuf: "年",
+      resultH: "收获",
+      note: (y, r) => `${y} 年后，按年增长率 ${r}% 计算`,
+      barH: "金额从哪里来", barAria: "最终金额的构成",
+      legStart: "初始投资", legContrib: "累计投入", legGrowth: "增长收益",
+      chartH: "逐年变化", chartAria: "资产随时间变化的图表",
+      chLegBal: "总资产", chLegIn: "你投入的本金", chLegSimple: "不计复利",
+      axisYears: "年",
+      tableSummary: "显示逐年明细表",
+      thYear: "年", thContributed: "累计投入", thGrowth: "增长收益", thBalance: "总资产",
+      snowH: "雪球效应",
+      snowIntro: "增长率不变，但本金一年比一年大。下面的数字会随你的输入实时变化。",
+      tileFirst: "第 1 年赚到", tileFirstSub: "本金还小的时候",
+      tileLast: "最后一年赚到", tileLastSub: x => `是第 1 年的 ${x} 倍`, tileLastNA: "需要 2 年以上",
+      tileBonus: "复利额外收益", tileBonusSub: s => `不计复利的最终金额为 ${s}`,
+      tileDouble: "翻倍所需时间", tileDoubleVal: x => `约 ${x} 年`, tileDoubleSub: "72 法则", tileDoubleNA: "需要正增长",
+      learnH: "复利是怎么一回事？",
+      learn1T: "利滚利",
+      learn1B: "想象一个从山坡上滚下的雪球：每过一年，赚到的收益会并入本金，下一年的收益就按更大的本金来算。这就是复利。",
+      learn2T: "时间是最关键的因素",
+      learn2B: "同样的钱多放一倍的时间，增长不只是翻倍，往往会多得多。试着改变上面的年数，看曲线如何越来越陡。",
+      learn3T: "尽早开始，坚持投入",
+      learn3B: "越早投入的钱，增长的时间越长，贡献也最大。每一笔定期投入都会加入雪球，所以小额坚持也能积少成多。",
+      tryH: "动手试试",
+      try1: "把年增长率设为 0%，图表会变成一条直线，因为雪球没有滚起来。再改回 7%，看两条线之间的差距慢慢拉开。",
+      try2: "把年数翻倍，比较最终金额。曲线向上弯曲，所以多出来的时间越往后越值钱。",
+      try3: "把定期投入设为 0，只让初始金额静静放着。单笔本金也会持续增长，因为收益本身也在产生收益。",
+      footer: "假设收益每月复利计算，投入在每月月末（若选择按年，则为每年年末）加入。仅为估算，不构成投资建议。",
+      errFill: "请填写所有项目。",
+      errNeg: "金额不能为负数。",
+      errRate: "年增长率必须大于 -100%。",
+      errYears: "请选择 0 到 100 年之间的时长。",
+      tipInitial: "你今天一次性投入的本金。它从第一天就开始增长，而且拥有最长的“滚雪球”时间。",
+      tipRate: "你的钱平均每年增长的比例。实际收益每年都会波动，也无法保证。长期股市平均回报常被引用为扣除通胀后约 7%，仅供粗略参考。",
+      tipContrib: "你定期追加的金额，可选择按月或按年。每一笔投入从加入的那一刻起就开始增长。",
+      tipYears: "让钱持续增长的时间。时间是最重要的因素：放得越久，曲线向上弯得越陡。",
+      tipFinal: "初始本金，加上你投入的全部资金，再加上所有增长。收益每月再投资（复利）。",
+      tipBreakdown: "彩色条显示最终金额的来源。投资时间越长，赤陶色（增长）部分越大，这就是复利在起作用。",
+      tipChart: "赤陶色区域代表增长。注意曲线一开始平缓，随后越来越陡：利息开始产生利息。虚线表示如果收益不再投资（不计复利）会得到的金额。",
+      tipFirst: "一开始本金还小，同样的增长率只能带来有限的收益。",
+      tipLast: "同样的增长率作用在大得多的本金上，每年赚到的钱也多得多。这就是雪球越滚越大。",
+      tipBonus: "单利只对你投入的本金计息；复利还会对过去赚到的利息继续计息。两者的差额就是复利带来的额外收益。",
+      tipDouble: "一个简便方法：用 72 除以年增长率，就能估算本金翻倍需要的年数。例如年增长 8% 时，大约需要 9 年。"
+    }
+  };
+
+  let lang = "en";
+  try { lang = localStorage.getItem("gg-lang") || ((navigator.language || "").toLowerCase().startsWith("zh") ? "zh" : "en"); } catch (e) {}
+  if (!I18N[lang]) lang = "en";
+
+  const t = (key, ...args) => {
+    const v = I18N[lang][key];
+    return typeof v === "function" ? v(...args) : v;
+  };
+
+  /* ====================== formatting ====================== */
+  const money = n => n.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+  const trim = x => x.toFixed(1).replace(/\.0$/, "");
+  function compact(n) {
+    if (lang === "zh") {
+      if (n >= 1e8) return "$" + trim(n / 1e8) + "亿";
+      if (n >= 1e4) return "$" + trim(n / 1e4) + "万";
+      return "$" + Math.round(n);
+    }
+    if (n >= 1e6) return "$" + trim(n / 1e6) + "M";
+    if (n >= 1e3) return "$" + trim(n / 1e3) + "k";
+    return "$" + Math.round(n);
+  }
+
+  /* ====================== the math ====================== */
+  // Month-by-month projection.
+  //  - compound: interest each month is balance * rate/12, and it is reinvested.
+  //  - simple:   interest each month is only on the money you have put in (never on past interest).
+  // Contributions are added at the end of each month ("monthly") or each full year ("yearly").
   function project(initial, annualRatePct, contribution, freq, years) {
     const r = annualRatePct / 100 / 12;
     const totalMonths = Math.round(years * 12);
-    let balance = initial, contributed = initial;
-    const points = [{ month: 0, balance, contributed }];
+    let balance = initial, contributed = initial, simple = initial;
+    const points = [{ month: 0, balance, contributed, simple }];
+    const interest = [];
     for (let m = 1; m <= totalMonths; m++) {
+      interest.push(balance * r);
+      simple += contributed * r;
       balance = balance * (1 + r);
-      // monthly: added every month; yearly: added at the end of each full year
       if (freq === "monthly" || m % 12 === 0) {
         balance += contribution;
+        simple += contribution;
         contributed += contribution;
       }
-      if (m % 12 === 0 || m === totalMonths) points.push({ month: m, balance, contributed });
+      if (m % 12 === 0 || m === totalMonths) points.push({ month: m, balance, contributed, simple });
     }
-    return { points, balance, contributed };
+    const sum = arr => arr.reduce((a, b) => a + b, 0);
+    return {
+      points, balance, contributed, simple, totalMonths,
+      firstYear: sum(interest.slice(0, 12)),
+      lastYear: sum(interest.slice(-12))
+    };
   }
 
+  /* ====================== reading + checking inputs ====================== */
   function readInputs() {
     const v = id => parseFloat($(id).value);
     return { initial: v("initial"), rate: v("rate"), contrib: v("contrib"), freq: $("freq").value, years: v("years") };
   }
-
   function validate({ initial, rate, contrib, years }) {
-    if ([initial, rate, contrib, years].some(Number.isNaN)) return "Please fill in every field.";
-    if (initial < 0 || contrib < 0) return "Amounts can't be negative.";
-    if (rate <= -100) return "Growth rate must be above -100%.";
-    if (years < 0 || years > 100) return "Choose a time between 0 and 100 years.";
+    if ([initial, rate, contrib, years].some(Number.isNaN)) return t("errFill");
+    if (initial < 0 || contrib < 0) return t("errNeg");
+    if (rate <= -100) return t("errRate");
+    if (years < 0 || years > 100) return t("errYears");
     return "";
   }
 
+  /* ====================== chart ====================== */
   function drawChart(points) {
-    const W = 700, H = 310, L = 62, R = 16, T = 34, B = 50;
+    const W = 700, H = 310, L = 62, R = 16, T = 14, B = 50;
     const maxMonth = Math.max(points[points.length - 1].month, 1);
-    // round the top of the axis up to a tidy number so tick labels are clean
-    const rawMax = Math.max(...points.map(p => p.balance), 1);
+    const rawMax = Math.max(...points.map(p => Math.max(p.balance, p.simple)), 1);
     const mag = Math.pow(10, Math.floor(Math.log10(rawMax / 4)));
-    const tick = [1, 2, 2.5, 5, 10].map(f => f * mag).find(t => t * 4 >= rawMax);
+    const tick = [1, 2, 2.5, 5, 10].map(f => f * mag).find(s => s * 4 >= rawMax);
     const maxY = tick * 4;
     const x = m => L + (m / maxMonth) * (W - L - R);
-    const y = v => H - B - (v / maxY) * (H - T - B);
+    const y = v => H - B - (Math.max(v, 0) / maxY) * (H - T - B);
     const line = key => points.map((p, i) => `${i ? "L" : "M"}${x(p.month).toFixed(1)},${y(p[key]).toFixed(1)}`).join(" ");
     const area = key => `${line(key)} L${x(maxMonth)},${y(0)} L${x(0)},${y(0)} Z`;
 
@@ -268,42 +551,35 @@
     for (let yr = 0; yr <= totalYears + 1e-9; yr += step) {
       xt += `<text x="${x(yr * 12)}" y="${H - 26}" text-anchor="${yr === 0 ? "start" : "middle"}">${yr}</text>`;
     }
+
     $("chart").innerHTML = `
       <g class="axis">${grid}${xt}</g>
       <path d="${area("balance")}" fill="#C57A5A" fill-opacity=".45"/>
       <path d="${area("contributed")}" fill="#D4AF72" fill-opacity=".75"/>
       <path d="${line("balance")}" fill="none" stroke="#9A583C" stroke-width="2.5" stroke-linejoin="round"/>
       <path d="${line("contributed")}" fill="none" stroke="#8a6a2e" stroke-width="2" stroke-linejoin="round"/>
-      <text x="${(L + W - R) / 2}" y="${H - 4}" text-anchor="middle" class="axis-label">years</text>
-      <g transform="translate(${L},14)" class="axis">
-        <rect width="12" height="12" y="-10" fill="#C57A5A" fill-opacity=".6"/><text x="18">Balance</text>
-        <rect x="100" width="12" height="12" y="-10" fill="#D4AF72"/><text x="118">What you put in</text>
-      </g>`;
+      <path d="${line("simple")}" fill="none" stroke="#4A3F38" stroke-width="2.2" stroke-dasharray="7 5" stroke-linejoin="round"/>
+      <text x="${(L + W - R) / 2}" y="${H - 4}" text-anchor="middle" class="axis-label">${t("axisYears")}</text>`;
   }
 
-  function compact(n) {
-    if (n >= 1e6) return "$" + (n / 1e6).toFixed(1).replace(/\.0$/, "") + "M";
-    if (n >= 1e3) return "$" + Math.round(n / 1e3) + "k";
-    return "$" + Math.round(n);
-  }
-
+  /* ====================== main render ====================== */
   function update() {
     const inp = readInputs();
     const err = validate(inp);
     $("error").textContent = err;
     if (err) return;
 
-    const { points, balance, contributed } = project(inp.initial, inp.rate, inp.contrib, inp.freq, inp.years);
+    const res = project(inp.initial, inp.rate, inp.contrib, inp.freq, inp.years);
+    const { points, balance, contributed, simple } = res;
     const growth = balance - contributed;
     const contribTotal = contributed - inp.initial;
 
     $("final").textContent = money(balance);
-    $("final-note").textContent = `after ${inp.years} year${inp.years === 1 ? "" : "s"} at ${inp.rate}% growth`;
+    $("final-note").textContent = t("note", inp.years, inp.rate);
     $("out-start").textContent = money(inp.initial);
     $("out-contrib").textContent = money(contribTotal);
     $("out-growth").textContent = money(growth);
 
-    // Bar segments (growth can be negative; clamp for display)
     const total = Math.max(inp.initial + contribTotal + Math.max(growth, 0), 1);
     $("bar-start").style.width = (inp.initial / total * 100) + "%";
     $("bar-contrib").style.width = (contribTotal / total * 100) + "%";
@@ -315,10 +591,80 @@
       const yr = p.month / 12;
       return `<tr><td>${Number.isInteger(yr) ? yr : yr.toFixed(2)}</td><td>${money(p.contributed)}</td><td>${money(p.balance - p.contributed)}</td><td>${money(p.balance)}</td></tr>`;
     }).join("");
+
+    // snowball tiles
+    $("t-first").textContent = money(res.firstYear);
+    if (res.totalMonths >= 24) {
+      $("t-last").textContent = money(res.lastYear);
+      $("t-last-sub").textContent = res.firstYear > 0 ? t("tileLastSub", trim(res.lastYear / res.firstYear)) : "";
+    } else {
+      $("t-last").textContent = "–";
+      $("t-last-sub").textContent = t("tileLastNA");
+    }
+    $("t-bonus").textContent = money(balance - simple);
+    $("t-bonus-sub").textContent = t("tileBonusSub", money(simple));
+    if (inp.rate > 0) {
+      $("t-double").textContent = t("tileDoubleVal", trim(72 / inp.rate));
+      $("t-double-sub").textContent = t("tileDoubleSub");
+    } else {
+      $("t-double").textContent = "–";
+      $("t-double-sub").textContent = t("tileDoubleNA");
+    }
   }
 
+  /* ====================== language ====================== */
+  function applyLang() {
+    document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+    document.title = t("pageTitle");
+    document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
+    document.querySelectorAll("[data-i18n-aria]").forEach(el => { el.setAttribute("aria-label", t(el.dataset.i18nAria)); });
+    document.querySelectorAll(".lang button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
+    hideTip(); pinned = null;
+    update();
+  }
+  document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click", () => {
+    lang = b.dataset.lang;
+    try { localStorage.setItem("gg-lang", lang); } catch (e) {}
+    applyLang();
+  }));
+
+  /* ====================== info popovers ====================== */
+  const pop = $("popover");
+  let pinned = null, shown = null;
+  function showTip(btn) {
+    pop.textContent = t(btn.dataset.tip);
+    pop.hidden = false;
+    const r = btn.getBoundingClientRect();
+    const vw = document.documentElement.clientWidth;
+    let left = r.left + window.scrollX + r.width / 2 - pop.offsetWidth / 2;
+    left = Math.max(window.scrollX + 8, Math.min(left, window.scrollX + vw - pop.offsetWidth - 8));
+    pop.style.left = left + "px";
+    pop.style.top = (r.bottom + window.scrollY + 8) + "px";
+    if (shown && shown !== btn) shown.setAttribute("aria-expanded", "false");
+    btn.setAttribute("aria-expanded", "true");
+    btn.setAttribute("aria-describedby", "popover");
+    shown = btn;
+  }
+  function hideTip() {
+    pop.hidden = true;
+    if (shown) { shown.setAttribute("aria-expanded", "false"); shown = null; }
+  }
+  document.querySelectorAll(".info").forEach(btn => {
+    btn.setAttribute("aria-expanded", "false");
+    btn.addEventListener("mouseenter", () => { if (!pinned) showTip(btn); });
+    btn.addEventListener("mouseleave", () => { if (!pinned) hideTip(); });
+    btn.addEventListener("click", e => {
+      e.stopPropagation();
+      if (pinned === btn) { pinned = null; hideTip(); }
+      else { pinned = btn; showTip(btn); }
+    });
+  });
+  document.addEventListener("click", () => { pinned = null; hideTip(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") { pinned = null; hideTip(); } });
+  window.addEventListener("resize", () => { pinned = null; hideTip(); });
+
   ["initial", "rate", "contrib", "freq", "years"].forEach(id => $(id).addEventListener("input", update));
-  update();
+  applyLang();
 </script>
 </body>
 </html>
