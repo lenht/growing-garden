@@ -209,7 +209,7 @@
           <label for="initial" data-i18n="initial">Initial investment</label>
           <button type="button" class="info" data-tip="tipInitial" data-i18n-aria="infoAria">i</button>
         </div>
-        <div class="input-wrap has-pre"><span class="pre">$</span>
+        <div class="input-wrap has-pre"><span class="pre cur">$</span>
           <input id="initial" type="number" min="0" step="any" value="5000" inputmode="decimal">
         </div>
       </div>
@@ -230,7 +230,7 @@
           <button type="button" class="info" data-tip="tipContrib" data-i18n-aria="infoAria">i</button>
         </div>
         <div class="row">
-          <div class="input-wrap has-pre"><span class="pre">$</span>
+          <div class="input-wrap has-pre"><span class="pre cur">$</span>
             <input id="contrib" type="number" min="0" step="any" value="250" inputmode="decimal">
           </div>
           <select id="freq" data-i18n-aria="freqAria">
@@ -470,13 +470,16 @@
   };
 
   /* ====================== formatting ====================== */
-  const money = n => n.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+  // Chinese version shows RMB (¥), English version shows US dollars ($)
+  const money = n => lang === "zh"
+    ? n.toLocaleString("zh-CN", { style: "currency", currency: "CNY", maximumFractionDigits: 0 })
+    : n.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
   const trim = x => x.toFixed(1).replace(/\.0$/, "");
   function compact(n) {
     if (lang === "zh") {
-      if (n >= 1e8) return "$" + trim(n / 1e8) + "亿";
-      if (n >= 1e4) return "$" + trim(n / 1e4) + "万";
-      return "$" + Math.round(n);
+      if (n >= 1e8) return "¥" + trim(n / 1e8) + "亿";
+      if (n >= 1e4) return "¥" + trim(n / 1e4) + "万";
+      return "¥" + Math.round(n);
     }
     if (n >= 1e6) return "$" + trim(n / 1e6) + "M";
     if (n >= 1e3) return "$" + trim(n / 1e3) + "k";
@@ -617,6 +620,7 @@
     document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
     document.title = t("pageTitle");
     document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
+    document.querySelectorAll(".cur").forEach(el => { el.textContent = lang === "zh" ? "¥" : "$"; });
     document.querySelectorAll("[data-i18n-aria]").forEach(el => { el.setAttribute("aria-label", t(el.dataset.i18nAria)); });
     document.querySelectorAll(".lang button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
     hideTip(); pinned = null;
